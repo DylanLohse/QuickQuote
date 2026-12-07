@@ -1,10 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Error {{ code }}{% endblock %}
- 
+
 {% block content %}
 <div class="card empty">
     <div class="error-code">{{ code }}</div>
     <h1>{{ message }}</h1>
-    <a href="{{ url_for('index') }}" class="btn">Back to quotes</a>
+    <p class="muted">Let's get you back on track.</p>
+    <div class="actions" style="justify-content: center;">
+        <a href="{{ url_for('new_quote') }}" class="btn">Create a new quote now</a>
+        <a href="{{ url_for('index') }}" class="btn btn-ghost">Back to quotes</a>
+    </div>
 </div>
 {% endblock %}

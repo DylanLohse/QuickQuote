@@ -33,7 +33,7 @@ if not app.config["SECRET_KEY"]:
 BUSINESS_NAME = os.getenv("BUSINESS_NAME", "QuickQuote Painting")
  
 db.init_db()
- 
+print(f" * QuickQuote database: {db.DB_PATH}")
  
 @app.context_processor
 def inject_globals():

@@ -9,8 +9,13 @@ import os
 import sqlite3
 from datetime import datetime
  
-DB_PATH = os.getenv("DATABASE_PATH", "quickquote.db")
- 
+# Always store the database next to this file, no matter which folder
+# the app is started from. Otherwise a different working directory
+# would create a new, empty database and saved quotes would seem to vanish.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.getenv("DATABASE_PATH") or "quickquote.db"
+if not os.path.isabs(DB_PATH):
+    DB_PATH = os.path.join(BASE_DIR, DB_PATH) 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS quotes (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,

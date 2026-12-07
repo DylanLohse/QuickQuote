@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Dashboard{% endblock %}
- 
+
 {% block content %}
 <section class="page-head">
     <div>
@@ -12,7 +12,7 @@
         <a href="{{ url_for('new_quote') }}" class="btn">+ New quote</a>
     </div>
 </section>
- 
+
 <section class="stats">
     <div class="stat">
         <span class="stat-label">Total quotes</span>
@@ -31,7 +31,7 @@
         <span class="stat-value">{{ stats.win_rate ~ "%" if stats.win_rate is not none else "—" }}</span>
     </div>
 </section>
- 
+
 {% if quotes %}
 <div class="card table-card">
     <table class="quote-table">
@@ -42,7 +42,7 @@
         </thead>
         <tbody>
         {% for q in quotes %}
-                        <tr class="clickable-row" data-href="{{ url_for('view_quote', quote_id=q.id) }}">
+            <tr class="clickable-row" data-href="{{ url_for('view_quote', quote_id=q.id) }}">
                 <td data-label="#">{{ q.id }}</td>
                 <td data-label="Customer">
                     <a href="{{ url_for('view_quote', quote_id=q.id) }}">{{ q.customer_name }}</a>
@@ -63,6 +63,7 @@
     <a href="{{ url_for('new_quote') }}" class="btn">Create a quote</a>
 </div>
 {% endif %}
+{% endblock %}
 
 {% block scripts %}
 <script>
