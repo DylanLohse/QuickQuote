@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}New quote{% endblock %}
+ 
+{% block content %}
+<section class="page-head">
+    <div>
+        <h1>New quote</h1>
+        <p class="muted">Enter the room details. The price updates as you type.</p>
+    </div>
+</section>
+ 
+<div class="form-layout">
+    <form id="quote-form" class="card" method="post" action="{{ url_for('new_quote') }}" novalidate>
+        <fieldset>
+            <legend>Customer</legend>
+            <div class="field">
+                <label for="customer_name">Name *</label>
+                <input id="customer_name" name="customer_name" type="text" maxlength="100"
+                       value="{{ form.get('customer_name', '') }}" required>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="customer_email">Email</label>
+                    <input id="customer_email" name="customer_email" type="email"
+                           value="{{ form.get('customer_email', '') }}">
+                </div>
+                <div class="field">
+                    <label for="address">Job address</label>
+                    <input id="address" name="address" type="text" maxlength="200"
+                           value="{{ form.get('address', '') }}">
+                </div>
+            </div>
+        </fieldset>
+ 
+        <fieldset>
+            <legend>Room size (feet)</legend>
+            <div class="field-row three">
+                <div class="field">
+                    <label for="room_length">Length *</label>
+                    <input id="room_length" name="room_length" type="number" step="0.1" min="1" max="200"
+                           value="{{ form.get('room_length', '') }}" data-calc required>
+                </div>
+                <div class="field">
+                    <label for="room_width">Width *</label>
+                    <input id="room_width" name="room_width" type="number" step="0.1" min="1" max="200"
+                           value="{{ form.get('room_width', '') }}" data-calc required>
+                </div>
+                <div class="field">
+                    <label for="wall_height">Wall height *</label>
+                    <input id="wall_height" name="wall_height" type="number" step="0.1" min="6" max="30"
+                           value="{{ form.get('wall_height', '8') }}" data-calc required>
+                </div>
+            </div>
+            <div class="field-row three">
+                <div class="field">
+                    <label for="num_doors">Doors</label>
+                    <input id="num_doors" name="num_doors" type="number" min="0" max="20" step="1"
+                           value="{{ form.get('num_doors', '1') }}" data-calc required>
+                </div>
+                <div class="field">
+                    <label for="num_windows">Windows</label>
+                    <input id="num_windows" name="num_windows" type="number" min="0" max="50" step="1"
+                           value="{{ form.get('num_windows', '1') }}" data-calc required>
+                </div>
+                <div class="field">
+                    <label for="coats">Coats</label>
+                    <input id="coats" name="coats" type="number" min="1" max="4" step="1"
+                           value="{{ form.get('coats', '2') }}" data-calc required>
+                </div>
+            </div>
+        </fieldset>
+ 
+        <fieldset>
+            <legend>Job options</legend>
+            <div class="field-row">
+                <div class="field">
+                    <label for="paint_grade">Paint grade</label>
+                    <select id="paint_grade" name="paint_grade" data-calc>
+                        {% for value, label in [('standard', 'Standard ($32/gal)'), ('premium', 'Premium ($55/gal)')] %}
+                        <option value="{{ value }}" {% if form.get('paint_grade') == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="prep_level">Prep work</label>
+                    <select id="prep_level" name="prep_level" data-calc>
+                        {% for value, label in [('light', 'Light: clean walls'), ('moderate', 'Moderate: patching'), ('heavy', 'Heavy: scraping and sanding')] %}
+                        <option value="{{ value }}" {% if form.get('prep_level') == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <label class="checkbox">
+                <input type="checkbox" name="include_ceiling" id="include_ceiling" data-calc
+                       {% if form.get('include_ceiling') %}checked{% endif %}>
+                Include the ceiling
+            </label>
+        </fieldset>
+ 
+        <ul id="client-errors" class="client-errors" hidden></ul>
+ 
+        <button type="submit" class="btn btn-large">Create quote</button>
+    </form>
+ 
+    <aside class="card preview" aria-live="polite">
+        <h2>Live estimate</h2>
+        <div id="preview-empty" class="muted">Fill in the room size to see a price.</div>
+        <dl id="preview-body" class="breakdown" hidden>
+            <dt>Paintable area</dt><dd><span data-out="paint_area"></span> sq ft</dd>
+            <dt>Paint</dt><dd><span data-out="gallons"></span> gal</dd>
+            <dt>Labor</dt><dd><span data-out="labor_hours"></span> hrs</dd>
+            <dt>Materials</dt><dd>$<span data-out="materials"></span></dd>
+            <dt>Labor cost</dt><dd>$<span data-out="labor_cost"></span></dd>
+            <dt class="total">Total</dt><dd class="total">$<span data-out="total"></span></dd>
+        </dl>
+    </aside>
+</div>
+{% endblock %}
+ 
+{% block scripts %}
+<script>
+    // URL built by Flask so the JavaScript never hard-codes a route
+    window.ESTIMATE_URL = "{{ url_for('api_estimate') }}";
+</script>
+<script src="{{ url_for('static', filename='quote.js') }}"></script>
+{% endblock %}

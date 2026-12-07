@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Quote #{{ quote.id }}{% endblock %}
+ 
+{% block content %}
+<section class="page-head no-print">
+    <div>
+        <a href="{{ url_for('index') }}" class="back">&larr; All quotes</a>
+        <h1>Quote #{{ quote.id }}</h1>
+    </div>
+    <div class="actions">
+        <button type="button" class="btn btn-ghost" onclick="window.print()">Print / Save PDF</button>
+        <form method="post" action="{{ url_for('email_quote', quote_id=quote.id) }}">
+            <button type="submit" class="btn" {% if not quote.customer_email %}disabled title="Add a customer email to send"{% endif %}>
+                Email to customer
+            </button>
+        </form>
+    </div>
+</section>
+ 
+<section class="card status-bar no-print">
+    <span>Status: <span class="badge badge-{{ quote.status|lower }}">{{ quote.status }}</span></span>
+    <form method="post" action="{{ url_for('change_status', quote_id=quote.id) }}" class="status-form">
+        <label for="status" class="sr-only">Change status</label>
+        <select id="status" name="status">
+            {% for s in statuses %}
+            <option value="{{ s }}" {% if s == quote.status %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-small btn-ghost">Update</button>
+    </form>
+</section>
+ 
+<article class="card estimate">
+    <header class="estimate-head">
+        <div>
+            <div class="estimate-brand">{{ business_name }}</div>
+            <div class="muted">Painting Estimate</div>
+        </div>
+        <div class="estimate-meta">
+            <div><strong>Quote #{{ quote.id }}</strong></div>
+            <div class="muted">{{ quote.created_at }}</div>
+            <div class="muted">Valid for 30 days</div>
+        </div>
+    </header>
+ 
+    <div class="estimate-grid">
+        <div>
+            <h3>Prepared for</h3>
+            <p>{{ quote.customer_name }}<br>
+               {% if quote.address %}{{ quote.address }}<br>{% endif %}
+               {% if quote.customer_email %}{{ quote.customer_email }}{% endif %}</p>
+        </div>
+        <div>
+            <h3>Job details</h3>
+            <p>Room {{ quote.room_length|round(1) }}' &times; {{ quote.room_width|round(1) }}', {{ quote.wall_height|round(1) }}' walls<br>
+               {{ quote.num_doors }} door(s), {{ quote.num_windows }} window(s), {{ quote.coats }} coat(s)<br>
+               {{ quote.paint_grade|capitalize }} paint, {{ quote.prep_level }} prep{% if quote.include_ceiling %}, ceiling included{% endif %}</p>
+        </div>
+    </div>
+ 
+    <table class="line-items">
+        <thead><tr><th>Item</th><th>Qty</th><th class="num">Amount</th></tr></thead>
+        <tbody>
+            <tr><td>Paint ({{ quote.paint_grade }})</td><td>{{ quote.gallons }} gal</td><td class="num">${{ "{:,.2f}".format(quote.paint_cost) }}</td></tr>
+            <tr><td>Supplies (tape, plastic, rollers)</td><td>1</td><td class="num">${{ "{:,.2f}".format(quote.supplies_cost) }}</td></tr>
+            <tr><td>Labor</td><td>{{ quote.labor_hours }} hrs</td><td class="num">${{ "{:,.2f}".format(quote.labor_cost) }}</td></tr>
+            <tr><td>Overhead and profit</td><td></td><td class="num">${{ "{:,.2f}".format(quote.markup) }}</td></tr>
+            <tr><td>Sales tax (materials)</td><td></td><td class="num">${{ "{:,.2f}".format(quote.tax) }}</td></tr>
+        </tbody>
+        <tfoot>
+            <tr><td colspan="2">Total</td><td class="num">${{ "{:,.2f}".format(quote.total) }}</td></tr>
+        </tfoot>
+    </table>
+ 
+    <p class="muted small">Covers {{ quote.paint_area }} sq ft of paintable surface. Final price may change if site conditions differ from those described.</p>
+</article>
+{% endblock %}

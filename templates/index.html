@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+ 
+{% block content %}
+<section class="page-head">
+    <div>
+        <h1>Your quotes</h1>
+        <p class="muted">Track every estimate from draft to signed job.</p>
+    </div>
+    <div class="actions">
+        <a href="{{ url_for('export_csv') }}" class="btn btn-ghost">Export CSV</a>
+        <a href="{{ url_for('new_quote') }}" class="btn">+ New quote</a>
+    </div>
+</section>
+ 
+<section class="stats">
+    <div class="stat">
+        <span class="stat-label">Total quotes</span>
+        <span class="stat-value">{{ stats.count }}</span>
+    </div>
+    <div class="stat">
+        <span class="stat-label">Open pipeline</span>
+        <span class="stat-value">${{ "{:,.0f}".format(stats.open_value) }}</span>
+    </div>
+    <div class="stat">
+        <span class="stat-label">Won work</span>
+        <span class="stat-value">${{ "{:,.0f}".format(stats.won_value) }}</span>
+    </div>
+    <div class="stat">
+        <span class="stat-label">Win rate</span>
+        <span class="stat-value">{{ stats.win_rate ~ "%" if stats.win_rate is not none else "—" }}</span>
+    </div>
+</section>
+ 
+{% if quotes %}
+<div class="card table-card">
+    <table class="quote-table">
+        <thead>
+            <tr>
+                <th>#</th><th>Customer</th><th>Date</th><th>Status</th><th class="num">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for q in quotes %}
+                        <tr class="clickable-row" data-href="{{ url_for('view_quote', quote_id=q.id) }}">
+                <td data-label="#">{{ q.id }}</td>
+                <td data-label="Customer">
+                    <a href="{{ url_for('view_quote', quote_id=q.id) }}">{{ q.customer_name }}</a>
+                    {% if q.address %}<div class="muted small">{{ q.address }}</div>{% endif %}
+                </td>
+                <td data-label="Date">{{ q.created_at }}</td>
+                <td data-label="Status"><span class="badge badge-{{ q.status|lower }}">{{ q.status }}</span></td>
+                <td data-label="Total" class="num">${{ "{:,.2f}".format(q.total) }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card empty">
+    <h2>No quotes yet</h2>
+    <p class="muted">Create your first estimate in under a minute.</p>
+    <a href="{{ url_for('new_quote') }}" class="btn">Create a quote</a>
+</div>
+{% endif %}
+
+{% block scripts %}
+<script>
+    // Clicking anywhere on a row opens that quote.
+    // The link address comes from the row's data-href attribute.
+    document.querySelectorAll(".clickable-row").forEach(function (row) {
+        row.addEventListener("click", function () {
+            window.location = row.dataset.href;
+        });
+    });
+</script>
+{% endblock %}
